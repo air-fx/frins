@@ -1,0 +1,4 @@
+veh_id,id,no,type,license,firstname,lastname,contact_id
+10,10,1,primary,Lic1,Max,Tremblay,3
+12,15,1,primary,Lic1,Max,Tremblay,3
+12,10,2,occasional,Lic2,Odin,Tremblay,2

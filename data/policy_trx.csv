@@ -1,0 +1,5 @@
+acc_no,pol_no,pol_type,trx_no,trx_type,trx_entry_dt,trx_effective_dt,pri_insured_contact_id,sec_insured_contact_id
+20,1000,auto,125,submission,2023-01-10,2023-01-14,1
+20,1000,auto,126,policy_change,2023-02-02,2023-02-02,1
+22,2000,home,200,submission,2023-06-06,2023-06-06,2
+22,2000,home,210,policy_change,2023-09-09,2023-09-09,2

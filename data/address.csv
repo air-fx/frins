@@ -1,0 +1,5 @@
+contact_id,id,type,civic_no,street_name,streen_direction,street_type
+1,11,residential,141,Main,,Ave
+2,12,residential,245,Paris,NW,Boul
+3,13,residential,141,Main,,Ave
+3,14,mailing,245,Paris,NW,boulevard

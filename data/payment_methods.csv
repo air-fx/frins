@@ -1,0 +1,5 @@
+pol_no,trx_no,id,type,cc_last4,bank_tr
+1000,125,1,card,8456,
+1000,126,2,pad,,120-120
+2000,200,3,card,6363,
+2000,210,3,card,6363,
