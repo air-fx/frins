@@ -79,8 +79,14 @@ class CsvDataSink(DataSink):
         )
 
     def write_edges(self, edges: DataFrame, path: str) -> None:
+        from pyspark.sql import functions as F
+
         full_path = self.output_directory / path
-        edges.coalesce(1).write.mode("overwrite").csv(
+        edges_for_csv = edges.withColumn(
+            "evidence",
+            F.concat_ws("|", F.col("evidence"))
+        )
+        edges_for_csv.coalesce(1).write.mode("overwrite").csv(
             str(full_path),
             header=True
         )

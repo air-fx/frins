@@ -54,19 +54,20 @@ def deduplicate_contacts_exact(contacts_df: DataFrame) -> DataFrame:
 
 
 def deduplicate_addresses(addresses_df: DataFrame) -> DataFrame:
-    street_type_map = F.create_map([
-        F.lit(k), F.lit(v) for k, v in {
-            "ave": "avenue",
-            "st": "street",
-            "boul": "boulevard",
-            "blvd": "boulevard",
-            "rd": "road",
-            "dr": "drive",
-            "ln": "lane",
-            "ct": "court",
-            "pl": "place"
-        }.items()
-    ])
+    street_type_dict = {
+        "ave": "avenue",
+        "st": "street",
+        "boul": "boulevard",
+        "blvd": "boulevard",
+        "rd": "road",
+        "dr": "drive",
+        "ln": "lane",
+        "ct": "court",
+        "pl": "place"
+    }
+
+    mapping_list = [item for k, v in street_type_dict.items() for item in (F.lit(k), F.lit(v))]
+    street_type_map = F.create_map(mapping_list)
 
     return addresses_df.withColumn(
         "normalized_street_type",
@@ -85,20 +86,22 @@ def deduplicate_addresses(addresses_df: DataFrame) -> DataFrame:
 
 
 def normalize_contacts_dataframe(contacts_df: DataFrame) -> DataFrame:
-    return deduplicate_contacts_exact(contacts_df).groupBy("dedup_key").agg(
-        F.first("id").alias("canonical_id"),
-        F.first("first_name").alias("first_name"),
-        F.first("last_name").alias("last_name"),
-        F.first("email").alias("email"),
-        F.first("dob").alias("dob"),
-        F.collect_set("id").alias("original_ids")
+    deduped = deduplicate_contacts_exact(contacts_df)
+    return deduped.groupBy("dedup_key").agg(
+        F.first(F.col("id")).alias("canonical_id"),
+        F.first(F.col("first_name")).alias("first_name"),
+        F.first(F.col("last_name")).alias("last_name"),
+        F.first(F.col("email")).alias("email"),
+        F.first(F.col("dob")).alias("dob"),
+        F.collect_set(F.col("id")).alias("original_ids")
     )
 
 
 def normalize_addresses_dataframe(addresses_df: DataFrame) -> DataFrame:
-    return deduplicate_addresses(addresses_df).groupBy("normalized_address").agg(
-        F.first("id").alias("canonical_id"),
-        F.first("contact_id").alias("contact_id"),
-        F.first("type").alias("type"),
-        F.collect_set("id").alias("original_ids")
+    deduped = deduplicate_addresses(addresses_df)
+    return deduped.groupBy("normalized_address").agg(
+        F.first(F.col("id")).alias("canonical_id"),
+        F.first(F.col("contact_id")).alias("contact_id"),
+        F.first(F.col("type")).alias("type"),
+        F.collect_set(F.col("id")).alias("original_ids")
     )

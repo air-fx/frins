@@ -109,18 +109,21 @@ class EdgeBuilder:
         policy_trx = self.data_source.read_policy_transactions()
         vehicles = self.data_source.read_vehicles()
 
-        joined = vehicles.join(policy_trx, ["pol_no", "pol_trx_no"]).join(accounts, "acc_no")
+        joined = vehicles.join(
+            policy_trx,
+            (vehicles.pol_no == policy_trx.pol_no) & (vehicles.pol_trx_no == policy_trx.trx_no)
+        ).join(accounts, "acc_no")
 
         return joined.select(
             F.concat(F.lit("ACC_"), F.col("acc_no")).alias("src"),
             F.concat(F.lit("VEH_"), F.col("vin")).alias("dst"),
             F.lit("insures_vehicle").alias("relationship"),
             F.lit(1.0).alias("weight"),
-            F.col("trx_entry_dt").alias("first_seen"),
-            F.col("trx_entry_dt").alias("last_seen"),
+            policy_trx.trx_entry_dt.alias("first_seen"),
+            policy_trx.trx_entry_dt.alias("last_seen"),
             F.lit(1).alias("occurrence_count"),
             F.array(
-                F.concat(F.lit("pol:"), F.col("pol_no")),
+                F.concat(F.lit("pol:"), vehicles.pol_no),
                 F.concat(F.lit("vehicle:"), F.col("vin"))
             ).alias("evidence"),
             F.lit(True).alias("is_current")
